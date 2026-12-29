@@ -7,6 +7,7 @@ import {
   HEALTH_CRITICAL_HIT_POINTS,
 } from "../../constants/battle.js";
 import { drawFrame } from "../../utils/context.js";
+import { getImage } from "../../utils/assets.js";
 import { gameState } from "../../state/gameState.js";
 import {
   HEALTH_MAX_HIT_POINTS,
@@ -109,14 +110,14 @@ export class StatusBar {
   ]);
 
   constructor() {
-    this.image = document.querySelector('img[alt="misc"]');
+    this.image = getImage("misc");
 
     this.names = gameState.fighters.map(({ id }) => `tag-${id.toLowerCase()}`);
   }
 
   updateTime(time) {
     if (time.previous > this.timeTimer + TIME_DELAY) {
-      this.time -= 1;
+      this.time = Math.max(0, this.time - 1);
       this.timeTimer = time.previous;
     }
 
@@ -131,14 +132,11 @@ export class StatusBar {
   }
 
   updateHealthBars(time) {
-    for (const index in this.healthBars) {
-      if (
-        this.healthBars[index].hitPoints <= gameState.fighters[index].hitPoints
-      )
-        continue;
-      this.healthBars[index].hitPoints = Math.max(
+    for (const [index, healthBar] of this.healthBars.entries()) {
+      if (healthBar.hitPoints <= gameState.fighters[index].hitPoints) continue;
+      healthBar.hitPoints = Math.max(
         0,
-        this.healthBars[index].hitPoints - time.secondPassed * FPS
+        healthBar.hitPoints - time.secondPassed * FPS
       );
     }
   }
@@ -205,8 +203,8 @@ export class StatusBar {
   }
 
   drawScoreLabel(ctx, label, x) {
-    for (const index in label) {
-      this.drawFrame(ctx, `score-${label.charAt(index)}`, x + index * 12, 1);
+    for (let index = 0; index < label.length; index++) {
+      this.drawFrame(ctx, `score-${label[index]}`, x + index * 12, 1);
     }
   }
 

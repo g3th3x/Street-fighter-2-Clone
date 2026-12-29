@@ -41,10 +41,4 @@ export class MediumHitSplash extends HitSplash {
       ],
     ];
   }
-  update(time) {
-    super.update(time);
-  }
-  draw(ctx, camera) {
-    super.draw(ctx, camera);
-  }
 }

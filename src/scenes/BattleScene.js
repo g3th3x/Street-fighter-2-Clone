@@ -20,7 +20,6 @@ import {
 import { FRAME_TIME } from "../constants/game.js";
 
 export class BattleScene {
-  fighter = [];
   camera = undefined;
   shadows = [];
   entities = [];
@@ -31,9 +30,9 @@ export class BattleScene {
   constructor() {
     this.stage = new KenStage();
 
-    this.overlays = [new StatusBar(this.fighters), new FpsCounter()];
-
     this.startRound();
+
+    this.overlays = [new StatusBar(), new FpsCounter()];
   }
 
   getFighterEntityClass(id) {
@@ -90,11 +89,14 @@ export class BattleScene {
 
   handleAttackHit(time, playerId, opponentId, position, strength) {
     gameState.fighters[playerId].score += FighterAttackBaseData[strength].score;
-    gameState.fighters[opponentId].hitPoints -=
-      FighterAttackBaseData[strength].damage;
+    gameState.fighters[opponentId].hitPoints = Math.max(
+      0,
+      gameState.fighters[opponentId].hitPoints -
+        FighterAttackBaseData[strength].damage
+    );
 
     this.hurtTimer = time.previous + FIGHTER_HURT_DELAY * FRAME_TIME;
-    this.fighterDrawOrder = [playerId, opponentId];
+    this.fightersDrawOrder = [opponentId, playerId];
     this.addEntity(
       this.getHitSplashClass(strength),
       position.x,

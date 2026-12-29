@@ -26,6 +26,7 @@ import {
   rectsOverlap,
 } from "../../utils/collisions.js";
 import * as DEBUG from "../../utils/fighterDebug.js";
+import { getAudio } from "../../utils/assets.js";
 
 export class Fighter {
   frames = new Map();
@@ -263,45 +264,27 @@ export class Fighter {
   };
 
   soundAttacks = {
-    [FighterAttackStrength.LIGHT]: document.querySelector(
-      "audio#sound-fighter-light-attack"
-    ),
-    [FighterAttackStrength.MEDIUM]: document.querySelector(
-      "audio#sound-fighter-medium-attack"
-    ),
-    [FighterAttackStrength.HEAVY]: document.querySelector(
-      "audio#sound-fighter-heavy-attack"
-    ),
+    [FighterAttackStrength.LIGHT]: getAudio("sound-fighter-light-attack"),
+    [FighterAttackStrength.MEDIUM]: getAudio("sound-fighter-medium-attack"),
+    [FighterAttackStrength.HEAVY]: getAudio("sound-fighter-heavy-attack"),
   };
 
   soundHits = {
     [FighterAttackStrength.LIGHT]: {
-      [FighterAttackType.PUNCH]: document.querySelector(
-        "audio#sound-fighter-light-punch-hit"
-      ),
-      [FighterAttackType.KICK]: document.querySelector(
-        "audio#sound-fighter-light-kick-hit"
-      ),
+      [FighterAttackType.PUNCH]: getAudio("sound-fighter-light-punch-hit"),
+      [FighterAttackType.KICK]: getAudio("sound-fighter-light-kick-hit"),
     },
     [FighterAttackStrength.MEDIUM]: {
-      [FighterAttackType.PUNCH]: document.querySelector(
-        "audio#sound-fighter-medium-punch-hit"
-      ),
-      [FighterAttackType.KICK]: document.querySelector(
-        "audio#sound-fighter-medium-kick-hit"
-      ),
+      [FighterAttackType.PUNCH]: getAudio("sound-fighter-medium-punch-hit"),
+      [FighterAttackType.KICK]: getAudio("sound-fighter-medium-kick-hit"),
     },
     [FighterAttackStrength.HEAVY]: {
-      [FighterAttackType.PUNCH]: document.querySelector(
-        "audio#sound-fighter-heavy-punch-hit"
-      ),
-      [FighterAttackType.KICK]: document.querySelector(
-        "audio#sound-fighter-heavy-kick-hit"
-      ),
+      [FighterAttackType.PUNCH]: getAudio("sound-fighter-heavy-punch-hit"),
+      [FighterAttackType.KICK]: getAudio("sound-fighter-heavy-kick-hit"),
     },
   };
 
-  soundLand = document.querySelector("audio#sound-fighter-land");
+  soundLand = getAudio("sound-fighter-land");
 
   constructor(playerId, onAttackHit) {
     this.playerId = playerId;
@@ -477,8 +460,7 @@ export class Fighter {
     } else if (control.isForward(this.playerId, this.direction)) {
       this.changeState(FighterState.WALK_FORWARD, time);
     } else if (control.isLightPunch(this.playerId)) {
-      this.changeState(FighterState.SPECIAL_1, time);
-      //   this.changeState(FighterState.LIGHT_PUNCH, time);
+      this.changeState(FighterState.LIGHT_PUNCH, time);
     } else if (control.isMediumPunch(this.playerId)) {
       this.changeState(FighterState.MEDIUM_PUNCH, time);
     } else if (control.isHeavyPunch(this.playerId)) {
@@ -578,16 +560,21 @@ export class Fighter {
       this.changeState(FighterState.CROUCH, time);
     }
 
-    if (!control.isDown(this.playerId)) {
-      this.currentState = FighterState.CROUCH_UP;
-      this.setAnimationFrame(
-        Math.max(
-          0,
-          this.animations[FighterState.CROUCH_UP][this.animationFrame].length -
-            this.animationFrame
-        ),
-        time
+    if (
+      this.currentState === FighterState.CROUCH_DOWN &&
+      !control.isDown(this.playerId)
+    ) {
+      // Подбираем кадр CROUCH_UP с тем же спрайтом, чтобы поза не прыгала
+      const crouchDownKey =
+        this.animations[FighterState.CROUCH_DOWN][this.animationFrame][0];
+      const crouchUpAnimation = this.animations[FighterState.CROUCH_UP];
+      let reverseFrame = crouchUpAnimation.findIndex(
+        ([frameKey]) => frameKey === crouchDownKey
       );
+      if (reverseFrame < 0) reverseFrame = 0;
+
+      this.currentState = FighterState.CROUCH_UP;
+      this.setAnimationFrame(reverseFrame, time);
     }
   }
 
@@ -617,7 +604,7 @@ export class Fighter {
     if (!control.isIdle(this.playerId)) {
       this.direction = this.getDirection();
 
-      this.handleIdleState();
+      this.handleIdleState(time);
     } else {
       const newDirection = this.getDirection();
 
@@ -633,7 +620,7 @@ export class Fighter {
   }
 
   handleIdleTurnState(time) {
-    this.handleIdleState();
+    this.handleIdleState(time);
 
     if (!this.isAnimationCompleted()) {
       return;
@@ -642,7 +629,7 @@ export class Fighter {
   }
 
   handleCrouchTurnState(time) {
-    this.handleCrouchState();
+    this.handleCrouchState(time);
 
     if (!this.isAnimationCompleted()) {
       return;
@@ -658,7 +645,7 @@ export class Fighter {
 
   handleLightPunchState(time) {
     if (this.animationFrame < 2) return;
-    if (control.isLightPunch(this.playerId)) this.handleLightAttackReset();
+    if (control.isLightPunch(this.playerId)) this.handleLightAttackReset(time);
     if (!this.isAnimationCompleted()) return;
     this.changeState(FighterState.IDLE, time);
   }
@@ -670,7 +657,7 @@ export class Fighter {
 
   handleLightKickState(time) {
     if (this.animationFrame < 2) return;
-    if (control.isLightKick(this.playerId)) this.handleLightAttackReset();
+    if (control.isLightKick(this.playerId)) this.handleLightAttackReset(time);
     if (!this.isAnimationCompleted()) return;
     this.changeState(FighterState.IDLE, time);
   }
@@ -799,7 +786,7 @@ export class Fighter {
         { x, y, width, height }
       );
 
-      if (!boxOverlap(actualHitBox, actualOpponentHurtBox)) return;
+      if (!boxOverlap(actualHitBox, actualOpponentHurtBox)) continue;
 
       stopSound(this.soundAttacks[attackStrength]);
       playSound(this.soundHits[attackStrength][attackType]);

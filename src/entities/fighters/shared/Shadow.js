@@ -1,7 +1,8 @@
 import { STAGE_FLOOR } from "../../../constants/stage.js";
+import { getImage } from "../../../utils/assets.js";
 
 export class Shadow {
-  image = document.querySelector('img[alt="shadow"]');
+  image = getImage("shadow");
 
   frame = [
     [0, 0, 68, 11],
@@ -13,7 +14,7 @@ export class Shadow {
   }
 
   getScale() {
-    if (this.fighter.position !== STAGE_FLOOR) {
+    if (this.fighter.position.y !== STAGE_FLOOR) {
       const airScale = 1 - (STAGE_FLOOR - this.fighter.position.y) / 250;
       return [airScale, airScale];
     } else if (this.fighter.states[this.fighter.currentState].shadow) {

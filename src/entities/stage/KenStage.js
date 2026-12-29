@@ -2,12 +2,13 @@ import { FRAME_TIME } from "../../constants/game.js";
 import { STAGE_PADDING, STAGE_MID_POINT } from "../../constants/stage.js";
 import { playSound } from "../../engine/soundHandler.js";
 import { drawFrame } from "../../utils/context.js";
+import { getImage, getAudio } from "../../utils/assets.js";
 import { BackgroundAnimation } from "./shared/BackgroundAnimation.js";
 import { SkewedFloor } from "./shared/SkewedFloor.js";
 
 export class KenStage {
-  image = document.querySelector('img[alt="stage"]');
-  music = document.querySelector("audio#theme-ken");
+  image = getImage("stage");
+  music = getAudio("theme-ken");
   floor = new SkewedFloor(this.image, [8, 392, 896, 72]);
 
   frames = new Map([
