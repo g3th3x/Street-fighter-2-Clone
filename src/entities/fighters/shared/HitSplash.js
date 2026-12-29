@@ -1,8 +1,9 @@
 import { FRAME_TIME } from "../../../constants/game.js";
+import { getImage } from "../../../utils/assets.js";
 
 export class HitSplash {
   constructor(x, y, playerId, onEnd) {
-    this.image = document.querySelector('img[alt="decals');
+    this.image = getImage("decals");
     this.position = { x, y };
     this.playerId = playerId;
     this.onEnd = onEnd;

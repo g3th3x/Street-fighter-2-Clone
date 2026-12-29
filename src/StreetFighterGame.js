@@ -16,15 +16,14 @@ export class StreetFighterGame {
 
   constructor() {
     this.scene = new BattleScene();
+    this.boundFrame = this.frame.bind(this);
   }
 
   frame(time) {
-    window.requestAnimationFrame(this.frame.bind(this));
+    window.requestAnimationFrame(this.boundFrame);
 
-    this.frameTime = {
-      secondPassed: (time - this.frameTime.previous) / 1000,
-      previous: time,
-    };
+    this.frameTime.secondPassed = (time - this.frameTime.previous) / 1000;
+    this.frameTime.previous = time;
 
     pollGamepads();
     this.scene.update(this.frameTime, this.ctx);
@@ -34,6 +33,6 @@ export class StreetFighterGame {
   start() {
     registerKeyboardEvents();
     registerGamepadEvents();
-    window.requestAnimationFrame(this.frame.bind(this));
+    window.requestAnimationFrame(this.boundFrame);
   }
 }

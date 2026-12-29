@@ -7,10 +7,11 @@ import {
 } from "../../constants/fighter.js";
 import { Fighter } from "./Fighter.js";
 import { playSound } from "../../engine/soundHandler.js";
+import { getImage, getAudio } from "../../utils/assets.js";
 
 export class Ken extends Fighter {
-  image = document.querySelector('img[alt="ken"]');
-  voiceHadouken = document.querySelector("audio#sound-ken-voice-hadouken");
+  image = getImage("ken");
+  voiceHadouken = getAudio("sound-ken-voice-hadouken");
 
   frames = new Map([
     // Idle Stance

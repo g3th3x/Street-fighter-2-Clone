@@ -8,19 +8,19 @@ const pressedKeys = new Set();
 const gamePads = new Map();
 const pressedButtons = new Set();
 
-const mappedKeys = controls
-  .map(({ keyboard }) => Object.values(keyboard))
-  .flat();
+const mappedKeys = new Set(
+  controls.map(({ keyboard }) => Object.values(keyboard)).flat()
+);
 
 function handleKeyDown(e) {
-  if (!mappedKeys.includes(e.code)) return;
+  if (!mappedKeys.has(e.code)) return;
 
   e.preventDefault();
   heldKeys.add(e.code);
 }
 
 function handleKeyUp(e) {
-  if (!mappedKeys.includes(e.code)) return;
+  if (!mappedKeys.has(e.code)) return;
 
   e.preventDefault();
   heldKeys.delete(e.code);

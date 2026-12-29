@@ -6,7 +6,13 @@ export class FpsCounter {
   }
 
   update(time) {
-    this.fps = Math.trunc(1 / time.secondPassed);
+    // Пропускаем первый кадр и зависания (>1 c между кадрами)
+    if (time.secondPassed <= 0 || time.secondPassed > 1) return;
+
+    const instantFps = 1 / time.secondPassed;
+    this.fps = this.fps
+      ? Math.trunc(this.fps * 0.9 + instantFps * 0.1)
+      : Math.trunc(instantFps);
   }
 
   draw(ctx) {

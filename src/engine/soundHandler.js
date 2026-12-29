@@ -1,9 +1,11 @@
 export function playSound(sound, volume = 1) {
   sound.volume = volume;
 
-  !sound.paused && sound.currentTime > 0
-    ? (sound.currentTime = 0)
-    : sound.play();
+  if (!sound.paused && sound.currentTime > 0) {
+    sound.currentTime = 0;
+  } else {
+    sound.play().catch(() => {});
+  }
 }
 
 export function stopSound(sound) {

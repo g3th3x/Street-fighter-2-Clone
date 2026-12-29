@@ -34,7 +34,7 @@ export class Camera {
     } else {
       for (const fighter of this.fighters) {
         if (fighter.position.x < this.position.x + SCROLL_BOUNDRY) {
-          this.position.x = fighter.position.x - SCREEN_WIDTH + SCROLL_BOUNDRY;
+          this.position.x = fighter.position.x - SCROLL_BOUNDRY;
         } else if (
           fighter.position.x >
           this.position.x + SCREEN_WIDTH - SCROLL_BOUNDRY
